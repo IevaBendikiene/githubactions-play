@@ -4,22 +4,32 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      browser:
+        type: choice
+        description: Which browser to test
+        required: true
+        options:
+          - chromium
+          - firefox
+          - webkit
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v4 # 12 & 13 eilutes actions pvz
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
     - name: Install dependencies
-      run: npm ci
+      run: npm ci #installs json packajes
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
     - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
+      run: npx playwright test --project ${{ github.event.inputs.browser || 'chromium' }}
+    - uses: actions/upload-artifact@v4 # Only run this step if the workflow has not been cancelled
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
